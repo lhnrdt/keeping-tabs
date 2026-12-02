@@ -1,6 +1,7 @@
 <script lang="ts">
 	// An encrypted group this device has no key for (#110): the text can't be read until the
-	// full link, with its key, has been opened here. Pasting it does the same.
+	// full link, with its key, has been opened here. Pasting it does the same. Leaving it, or
+	// deleting it when nobody else is in it, doesn't need it read.
 	import { invalidateAll } from '$app/navigation';
 	import PlainField from '#lib/components/fields/PlainField.svelte';
 	import ThemeMotif from '#lib/components/illustrations/ThemeMotif.svelte';
@@ -12,8 +13,18 @@
 	import { onMount } from 'svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { continueWithPasskey, passkeysSupported } from '#lib/passkeys.ts';
+	import DeleteGroup from './DeleteGroup.svelte';
+	import LeaveGroup from './LeaveGroup.svelte';
 
-	let { keyId }: { keyId: string } = $props();
+	type Props = {
+		keyId: string;
+		groupId: string;
+		/** Whether you're in this group: then you can leave it, unread */
+		member: boolean;
+		/** ...and the only one who joined: then you can delete it too */
+		alone: boolean;
+	};
+	let { keyId, groupId, member, alone }: Props = $props();
 
 	let wrong = $state(false);
 	let canUsePasskey = $state(false);
@@ -66,3 +77,9 @@
 		{/snippet}
 	</PlainField>
 </div>
+{#if member}
+	<div class="mt-2">
+		<LeaveGroup {groupId} />
+		{#if alone}<DeleteGroup {groupId} name={m.locked_text()} />{/if}
+	</div>
+{/if}
