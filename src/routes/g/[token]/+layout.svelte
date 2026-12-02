@@ -112,7 +112,14 @@
 <svelte:window onhashchange={hashChanged} />
 
 {#snippet lockedNotice()}
-	{#if data.group.keyId}<LockedNotice keyId={data.group.keyId} />{/if}
+	{#if data.group.keyId}
+		<LockedNotice
+			keyId={data.group.keyId}
+			groupId={data.group.id}
+			member={data.members.some((member) => member.mine)}
+			alone={data.members.filter((member) => member.claimed).length <= 1}
+		/>
+	{/if}
 {/snippet}
 {#if data.opening}
 	<ListSkeleton />

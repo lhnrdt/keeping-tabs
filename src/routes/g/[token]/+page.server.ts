@@ -20,7 +20,13 @@ import {
 import { entryPage } from '#lib/server/expense-entries.ts';
 import { findDeletedEntry, listExpenses, listLedger, restoreEntry } from '#lib/server/expenses.ts';
 import { deleteGroup } from '#lib/server/group-deletion.ts';
-import { joinGroup, letJoinAgain, removeMember, stepBack } from '#lib/server/membership.ts';
+import {
+	joinGroup,
+	leaveGroup,
+	letJoinAgain,
+	removeMember,
+	stepBack
+} from '#lib/server/membership.ts';
 import {
 	addMember,
 	isUniqueViolation,
@@ -156,6 +162,13 @@ export const actions: Actions = {
 	deleteGroup: async ({ locals, params, request }) => {
 		const { group, actorId } = await context(locals, params.token, request);
 		await deleteGroup(locals.db, group.id, actorId);
+		redirect(303, resolve('/'));
+	},
+
+	/** Leave the group: no longer yours, your member stays as it was */
+	leaveGroup: async ({ locals, params, request }) => {
+		const { group, actorId } = await context(locals, params.token, request);
+		await leaveGroup(locals.db, group.id, actorId);
 		redirect(303, resolve('/'));
 	},
 
