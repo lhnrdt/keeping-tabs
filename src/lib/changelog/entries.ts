@@ -13,6 +13,22 @@ export type ChangelogEntry = {
 /** Newest first */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '0.25.0',
+		date: '2026-12-02',
+		items: [
+			{
+				icon: 'group',
+				en: 'You can leave a group, and delete one only you are in, even when this device can’t open it. What you paid and owe stays in the group.',
+				de: 'Du kannst eine Gruppe verlassen und eine löschen, in der nur du bist, auch wenn dieses Gerät sie nicht öffnen kann. Was du bezahlt hast und schuldest, bleibt in der Gruppe.'
+			},
+			{
+				icon: 'passkey',
+				en: 'Unlocking with a passkey says when it couldn’t open your groups, instead of doing nothing.',
+				de: 'Beim Entsperren mit einem Passkey steht jetzt da, wenn er deine Gruppen nicht öffnen konnte, statt dass nichts passiert.'
+			}
+		]
+	},
+	{
 		version: '0.24.0',
 		date: '2026-11-15',
 		items: [

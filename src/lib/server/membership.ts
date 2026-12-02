@@ -104,6 +104,17 @@ export async function stepBack(db: Db, groupId: string, memberId: string): Promi
 	return { ok: true, value: null };
 }
 
+/**
+ * Leaving a group: your member stays, with what you paid and owe, as "not here yet", and the group
+ * is no longer yours. Possible even where this device can't read the group (#110).
+ */
+export async function leaveGroup(db: Db, groupId: string, memberId: string) {
+	await db.batch([
+		db.update(members).set({ personId: null }).where(current(groupId, memberId)),
+		log(db, groupId, memberId, 'member.release', { memberId, reason: 'left' })
+	]);
+}
+
 /** Someone lost access (e.g. a lost phone): their member is open again so they can rejoin. */
 export async function letJoinAgain(db: Db, groupId: string, actorId: string, memberId: string) {
 	await db.batch([
