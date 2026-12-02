@@ -17,6 +17,11 @@ export const CHANGELOG: ChangelogEntry[] = [
 		date: '',
 		items: [
 			{
+				icon: 'offline',
+				en: 'Comments are instant too: yours shows right away and goes out in the background.',
+				de: 'Auch Kommentare gehen sofort: Deiner erscheint direkt und wird im Hintergrund gesendet.'
+			},
+			{
 				icon: 'locked',
 				en: 'An expense or payment this device can’t read says so, instead of showing 0,00 €.',
 				de: 'Eine Ausgabe oder Zahlung, die dieses Gerät nicht lesen kann, sagt das jetzt, statt 0,00 € zu zeigen.'
