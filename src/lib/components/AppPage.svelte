@@ -6,6 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import BackToTop from './BackToTop.svelte';
 	import VersionFooter from './VersionFooter.svelte';
+	import { usePageNotice } from './page-notice';
 
 	type Props = {
 		title: string;
@@ -16,6 +17,7 @@
 	};
 
 	let { title: heading, back, right, hero, children }: Props = $props();
+	const notice = usePageNotice();
 </script>
 
 {#snippet backLink()}
@@ -44,6 +46,7 @@
 	</div>
 
 	<div class="mx-auto w-full max-w-app">
+		{@render notice()?.()}
 		{@render children()}
 	</div>
 
