@@ -65,8 +65,9 @@ async function secretFrom(rpId: string | undefined, id?: string) {
 	return { id: used.id, secret: prfSecret(used.clientExtensionResults) };
 }
 
+/** The passkey carries this device's vault from now on; the server keeps it getting every key */
 const storeSealedVault = async (id: string, secret: Uint8Array) =>
-	post(resolve('/device/passkey/vault'), { id, sealedVault: await sealVaultWithSecret(secret) });
+	post(resolve('/device/passkey/vault'), { id, ...(await sealVaultWithSecret(secret)) });
 
 /**
  * Many passkeys only produce their secret when used, not when made: then it's used once now. Only
@@ -116,6 +117,8 @@ export async function continueWithPasskey(): Promise<PasskeyKeys> {
 	if (sealedVault) {
 		const opened = await openVaultWithSecret(secret, sealedVault).catch(() => false);
 		result = opened ? 'opened' : 'not-opened';
+		// The same vault again, now saying which it is (older passkeys didn't): kept complete
+		if (opened) await storeSealedVault(response.id, secret).catch(() => {});
 	}
 	// A passkey that has never carried the vault: from now on it carries this device's (#298)
 	else await storeSealedVault(response.id, secret).catch(() => {});

@@ -9,6 +9,7 @@ import {
 	recoveryKeyIsOutdated,
 	saveRecoveryKey
 } from '#lib/server/people.ts';
+import { vaultIdOrNull } from '#lib/server/person-keys.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -35,9 +36,10 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const proof = form.get('recoveryProof');
 		const vault = form.get('recoveryVault');
+		const vaultId = form.get('recoveryVaultId');
 		if (!isKey(proof) || !isSealed(vault)) error(400);
 		const person = await ensurePerson(locals.db, locals.deviceKey);
-		await saveRecoveryKey(locals.db, person.id, proof, vault);
+		await saveRecoveryKey(locals.db, person.id, proof, vault, vaultIdOrNull(vaultId));
 		return { recoveryCreated: true };
 	}
 };

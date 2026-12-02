@@ -100,6 +100,8 @@ export const people = sqliteTable('people', {
 	sealedPaymentDetails: text('sealed_payment_details'),
 	// Their vault key, sealed with their recovery key, so a new device can get their groups' keys (#110)
 	recoveryVault: text('recovery_vault'),
+	// Which vault that is: kept getting every key, like a passkey's
+	recoveryVaultId: text('recovery_vault_id'),
 	// Hash of the person's recovery key, if they created one (A-16)
 	recoveryHash: text('recovery_hash').unique(),
 	createdAt: createdAt()
@@ -169,6 +171,9 @@ export const passkeys = sqliteTable(
 		transports: text('transports', { mode: 'json' }).$type<string[]>(),
 		// The vault key, sealed with what only this passkey can produce (PRF), so it brings keys back
 		sealedVault: text('sealed_vault'),
+		// Which vault that is: every device keeps putting keys in it, so the passkey always brings
+		// all of them back, however long it goes unused
+		vaultId: text('vault_id'),
 		createdAt: createdAt()
 	},
 	(t) => [index('passkeys_person_idx').on(t.personId)]
