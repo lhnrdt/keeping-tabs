@@ -13,6 +13,17 @@ export type ChangelogEntry = {
 /** Newest first */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '0.26.0',
+		date: '',
+		items: [
+			{
+				icon: 'passkey',
+				en: 'Your passkey and recovery key now always bring back every group’s keys, however long they go unused, and Settings says whether they do.',
+				de: 'Dein Passkey und dein Recovery-Key bringen jetzt immer die Schlüssel aller Gruppen zurück, egal wie lange du sie nicht benutzt hast, und in den Einstellungen steht, ob sie das tun.'
+			}
+		]
+	},
+	{
 		version: '0.25.0',
 		date: '2026-12-02',
 		items: [

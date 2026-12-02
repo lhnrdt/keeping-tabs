@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { isKey, isSealed } from '#lib/crypto/seal.ts';
-import { countPasskeys, countPasskeysWithoutVault } from '#lib/server/passkeys.ts';
+import { recoveryCoverage } from '#lib/server/recovery-coverage.ts';
 import {
 	ensurePerson,
 	findPerson,
@@ -16,17 +16,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const person = await findPerson(locals.db, locals.deviceKey);
 	// Nothing to back up yet; this device might be someone returning, though
 	if (!person) redirect(303, resolve('/you/devices'));
-	const [passkeyCount, withoutVault, recoveryKey, outdated] = await Promise.all([
-		countPasskeys(locals.db, person.id),
-		countPasskeysWithoutVault(locals.db, person.id),
+	const [recoveryKey, outdated, coverage] = await Promise.all([
 		hasRecoveryKey(locals.db, person.id),
-		recoveryKeyIsOutdated(locals.db, person.id)
+		recoveryKeyIsOutdated(locals.db, person.id),
+		recoveryCoverage(locals.db, person.id)
 	]);
 	return {
-		passkeyCount,
-		passkeysWithoutVault: withoutVault,
+		passkeyCount: coverage.passkeys.length,
+		/** Passkeys that don't bring all groups back, or may not: one confirmation fixes them */
+		passkeysToFix: coverage.passkeys.filter((each) => each !== 'all').length,
 		hasRecoveryKey: recoveryKey,
-		recoveryKeyOutdated: outdated
+		// An older key, or one whose vault lacks a group's key: a new one brings all back
+		recoveryKeyOutdated: outdated || coverage.recovery === 'missing'
 	};
 };
 
