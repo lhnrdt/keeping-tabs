@@ -1,15 +1,40 @@
 // What's kept for a person's other devices (#110): only sealed copies of keys.
-import { and, count, desc, eq, gt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gt, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { keyIdIn } from '#lib/crypto/seal.ts';
 import type { Db } from './db';
-import { people, personKeys, personVaults } from './db/schema';
+import { passkeys, people, personKeys, personVaults } from './db/schema';
 
 /** Vaults no device has said it holds for this long are left out: probably cleared away */
 const VAULT_GONE_MS = 90 * 24 * 60 * 60 * 1000;
 /** ...and only the latest few, so a device doesn't put each key in ever more vaults */
 const MAX_VAULTS = 10;
 
+const KEY_ID = /^[\w-]{8}$/;
+
+/** A vault id as sent, or null when it isn't one */
+export const vaultIdOrNull = (value: unknown) =>
+	typeof value === 'string' && KEY_ID.test(value) ? value : null;
+
+/**
+ * The vaults a passkey or the recovery key opens: always listed, however long no device has said it
+ * holds them, so every device keeps putting every key in them and they always bring all back
+ */
+async function vaultsThatRecover(db: Db, personId: string) {
+	const [fromPasskeys, [person]] = await db.batch([
+		db
+			.select({ vaultId: passkeys.vaultId })
+			.from(passkeys)
+			.where(and(eq(passkeys.personId, personId), isNotNull(passkeys.vaultId))),
+		db.select({ vaultId: people.recoveryVaultId }).from(people).where(eq(people.id, personId))
+	]);
+	return [...fromPasskeys.map((row) => row.vaultId), person?.vaultId].filter((id): id is string =>
+		Boolean(id)
+	);
+}
+
 export async function keysOf(db: Db, personId: string, now = new Date()) {
+	const recovering = await vaultsThatRecover(db, personId);
+	const recent = gt(personVaults.seenAt, new Date(now.getTime() - VAULT_GONE_MS));
 	const [keys, [person], vaults] = await db.batch([
 		db
 			.select({ keyId: personKeys.keyId, sealed: personKeys.sealed })
@@ -26,16 +51,20 @@ export async function keysOf(db: Db, personId: string, now = new Date()) {
 			.where(
 				and(
 					eq(personVaults.personId, personId),
-					gt(personVaults.seenAt, new Date(now.getTime() - VAULT_GONE_MS))
+					recovering.length ? or(recent, inArray(personVaults.vaultId, recovering)) : recent
 				)
 			)
 			.orderBy(desc(personVaults.seenAt))
-			.limit(MAX_VAULTS)
 	]);
+	// The ones that recover first, then the latest few others
+	const kept = [
+		...vaults.filter((vault) => recovering.includes(vault.vaultId)),
+		...vaults.filter((vault) => !recovering.includes(vault.vaultId)).slice(0, MAX_VAULTS)
+	];
 	return {
 		keys,
 		recoveryVault: person?.recoveryVault ?? null,
-		vaults: vaults.map(({ seenAt, ...vault }) => ({ ...vault, seenAt: seenAt.getTime() }))
+		vaults: kept.map(({ seenAt, ...vault }) => ({ ...vault, seenAt: seenAt.getTime() }))
 	};
 }
 

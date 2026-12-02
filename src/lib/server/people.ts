@@ -146,10 +146,17 @@ export async function attachDevice(db: Db, deviceKey: string, personId: string) 
  * Keeps a new recovery key's proof, replacing any previous one (A-16). The key itself is made in
  * the browser and never gets here; `vault` is the person's vault sealed with it (#110).
  */
-export async function saveRecoveryKey(db: Db, personId: string, proof: string, vault: string) {
+export async function saveRecoveryKey(
+	db: Db,
+	personId: string,
+	proof: string,
+	vault: string,
+	/** Which vault it opens: every device keeps putting keys in it */
+	vaultId: string | null = null
+) {
 	await db
 		.update(people)
-		.set({ recoveryHash: await hashSecret(proof), recoveryVault: vault })
+		.set({ recoveryHash: await hashSecret(proof), recoveryVault: vault, recoveryVaultId: vaultId })
 		.where(eq(people.id, personId));
 }
 

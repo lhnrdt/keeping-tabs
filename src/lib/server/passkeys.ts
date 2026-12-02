@@ -101,10 +101,17 @@ export async function verifyPasskey(
 }
 
 /** The vault, sealed with what only this passkey can produce (#110) */
-export const saveSealedVault = (db: Db, personId: string, id: string, sealedVault: string) =>
+export const saveSealedVault = (
+	db: Db,
+	personId: string,
+	id: string,
+	sealedVault: string,
+	/** Which vault it is: every device keeps putting keys in it */
+	vaultId: string | null = null
+) =>
 	db
 		.update(passkeys)
-		.set({ sealedVault })
+		.set({ sealedVault, vaultId })
 		.where(and(eq(passkeys.id, id), eq(passkeys.personId, personId)));
 
 export async function sealedVaultOf(db: Db, id: string) {
