@@ -224,7 +224,8 @@ export const sealing =
 	(names: readonly string[], inner?: SubmitFunction, row?: () => string): SubmitFunction =>
 	async (input) => {
 		const key = await currentGroupKey();
-		if (key === undefined) {
+		// Nothing to seal, like leaving or deleting the group: it goes, key or not
+		if (key === undefined && names.length > 0) {
 			// Sending it unsealed would put plain text into an encrypted group
 			input.cancel();
 			window.alert(m.locked_cannot_save());
