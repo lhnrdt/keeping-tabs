@@ -320,6 +320,8 @@
 	"restore_button": "Wiederherstellen",
 	"restore_done": "Willkommen zurück. Deine Gruppen sind auf der Startseite.",
 	"error_recovery_key_invalid": "Dieser Recovery-Key passt nicht. Prüf ihn auf Tippfehler.",
+	"backup_all_groups": "Bringt alle deine Gruppen zurück",
+	"backup_not_all_groups": "Bringt noch nicht alle deine Gruppen zurück",
 	"passkey_title": "Passkey",
 	"passkey_intro": "Der einfachste Weg zurück: Speichere einen Passkey mit Fingerabdruck, Gesicht oder Bildschirmsperre. Dein Handy oder Passwort-Manager synchronisiert ihn, so machst du auf jedem neuen Gerät einfach damit weiter. Kein Account, kein Passwort.",
 	"passkey_save": "Als Passkey speichern",
