@@ -67,7 +67,17 @@ export function checkEntryDetails(read: unknown) {
 }
 
 /** What's left of an entry nothing can be read from: it shows as locked, and counts for nothing */
-export const UNREADABLE_ENTRY = { amountCents: 0, splits: [], payers: null, items: null };
+export const UNREADABLE_ENTRY = {
+	amountCents: 0,
+	splits: [],
+	payers: null,
+	items: null,
+	unreadable: true
+};
+
+/** Whether this entry couldn't be read on this device: its money isn't 0, it's unknown (#395) */
+export const isUnreadable = (entry: object) =>
+	(entry as { unreadable?: unknown }).unreadable === true;
 
 /** A group's opened settings: what doesn't make sense stays at its default */
 export function checkGroupDetails(read: unknown) {

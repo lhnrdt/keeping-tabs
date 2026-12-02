@@ -4,10 +4,13 @@
 	import DeleteEntry from '#lib/components/group/DeleteEntry.svelte';
 	import PaymentForm from '#lib/components/payment/PaymentForm.svelte';
 	import { amountInputValue } from '#lib/money.ts';
+	import { isUnreadable } from '#lib/expense/check-details.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	const locked = $derived(isUnreadable(data.payment));
 
 	const values = $derived(
 		form?.values ?? {
@@ -27,14 +30,19 @@
 	title={m.edit_payment()}
 	back={{ href: resolve('/g/[token]', { token: data.group.shareToken }), label: data.group.name }}
 >
-	<PaymentForm
-		token={data.group.shareToken}
-		members={data.members}
-		currency={data.group.currency}
-		{values}
-		paymentId={data.payment.id}
-		error={form?.error}
-		submitLabel={m.save()}
-	/>
+	<!-- This device can't read it yet (#110, #395): the notice above says how; no form showing 0 -->
+	{#if locked}
+		<p class="mx-4 mt-2 text-sm text-muted" role="status">{m.locked_entry()}</p>
+	{:else}
+		<PaymentForm
+			token={data.group.shareToken}
+			members={data.members}
+			currency={data.group.currency}
+			{values}
+			paymentId={data.payment.id}
+			error={form?.error}
+			submitLabel={m.save()}
+		/>
+	{/if}
 	<DeleteEntry label={m.delete_payment()} question={m.delete_payment_confirm()} />
 </AppPage>
