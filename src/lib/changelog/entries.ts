@@ -17,6 +17,11 @@ export const CHANGELOG: ChangelogEntry[] = [
 		date: '',
 		items: [
 			{
+				icon: 'locked',
+				en: 'An expense or payment this device can’t read says so, instead of showing 0,00 €.',
+				de: 'Eine Ausgabe oder Zahlung, die dieses Gerät nicht lesen kann, sagt das jetzt, statt 0,00 € zu zeigen.'
+			},
+			{
 				icon: 'passkey',
 				en: 'Your passkey and recovery key now always bring back every group’s keys, however long they go unused, and Settings says whether they do.',
 				de: 'Dein Passkey und dein Recovery-Key bringen jetzt immer die Schlüssel aller Gruppen zurück, egal wie lange du sie nicht benutzt hast, und in den Einstellungen steht, ob sie das tun.'
