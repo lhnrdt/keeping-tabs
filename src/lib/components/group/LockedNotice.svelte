@@ -19,9 +19,11 @@
 	let canUsePasskey = $state(false);
 	onMount(() => (canUsePasskey = passkeysSupported()));
 
-	/** Your passkey may carry the key for this device (#298) */
+	/** Your passkey may carry the key for this device (#298); says so when it couldn't */
+	let passkeyProblem = $state<'no-secret' | 'not-opened' | null>(null);
 	async function unlock() {
-		await continueWithPasskey().catch(() => {});
+		const result = await continueWithPasskey().catch(() => null);
+		passkeyProblem = result === 'no-secret' || result === 'not-opened' ? result : null;
 		await invalidateAll();
 	}
 
@@ -47,6 +49,13 @@
 			<Icon name="passkey" size={16} />
 			{m.locked_passkey()}
 		</Button>
+		{#if passkeyProblem}
+			<p class="text-sm tone-destructive" role="alert">
+				{passkeyProblem === 'no-secret'
+					? m.locked_passkey_no_secret()
+					: m.locked_passkey_not_opened()}
+			</p>
+		{/if}
 	{/if}
 	<PlainField label={m.locked_paste()}>
 		{#snippet children(id)}

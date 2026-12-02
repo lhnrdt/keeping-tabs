@@ -170,10 +170,11 @@ async function keyFromSecret(secret: Uint8Array) {
 export const sealVaultWithSecret = async (secret: Uint8Array) =>
 	sealText(await keyFromSecret(secret), await ensureVault());
 
-/** After signing in with a passkey: the vault, and with it the keys */
+/** After signing in with a passkey: the vault, and with it the keys; false if it didn't open */
 export async function openVaultWithSecret(secret: Uint8Array, sealedVault: string) {
 	const opened = await openText(await keyFromSecret(secret), sealedVault);
-	if (!isKey(opened)) return;
+	if (!isKey(opened)) return false;
 	await rememberVault(opened);
 	await syncKeys();
+	return true;
 }

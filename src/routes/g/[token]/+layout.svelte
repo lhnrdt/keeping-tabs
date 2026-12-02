@@ -4,6 +4,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import ListSkeleton from '#lib/components/skeleton/ListSkeleton.svelte';
 	import LockedNotice from '#lib/components/group/LockedNotice.svelte';
+	import { providePageNotice } from '#lib/components/page-notice.ts';
 	import { takeKeyFromAddress } from '#lib/crypto/key-from-address.ts';
 	import { keyFor } from '#lib/crypto/keyring.ts';
 	import { resolve } from '$app/paths';
@@ -19,8 +20,9 @@
 	/** Groups being encrypted from this page: one run each, and another try once it's over */
 	const encrypting: Record<string, boolean> = {};
 
-	// An encrypted group this device can't read yet (#110)
+	// An encrypted group this device can't read yet (#110): said on top of each of its screens
 	let locked = $state(false);
+	providePageNotice(() => (locked ? lockedNotice : undefined));
 	$effect(() => {
 		const keyId = data.group.keyId;
 		if (!keyId) {
@@ -109,9 +111,9 @@
 
 <svelte:window onhashchange={hashChanged} />
 
-{#if locked && data.group.keyId}
-	<LockedNotice keyId={data.group.keyId} />
-{/if}
+{#snippet lockedNotice()}
+	{#if data.group.keyId}<LockedNotice keyId={data.group.keyId} />{/if}
+{/snippet}
 {#if data.opening}
 	<ListSkeleton />
 {:else}

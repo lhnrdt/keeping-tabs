@@ -26,6 +26,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { formatAmount } from '#lib/money.ts';
 	import { shownAmount } from '#lib/shown-money.ts';
+	import { isSealed } from '#lib/crypto/seal.ts';
 
 	type Entry = ListEntry;
 
@@ -162,8 +163,10 @@
 					.join(' · ');
 	// "Anna paid €90", or "Anna and Ben paid €90" when several did (#39)
 	const listFormat = new Intl.ListFormat(getLocale(), { type: 'conjunction' });
+	// Still sealed: this device can't read it yet (#110), so its money isn't known, not 0
+	const unread = (entry: Entry) => isSealed(entry.sealedDetails);
 	function paidLine(entry: Entry) {
-		const amount = shownAmount(entry.amountCents, currency);
+		const amount = unread(entry) ? m.locked_text() : shownAmount(entry.amountCents, currency);
 		return entry.payers?.length
 			? m.expense_paid_by_several({
 					names: listFormat.format(entry.payers.map((payer) => nameOf(payer.memberId))),
@@ -242,7 +245,10 @@
 									<Icon name="payment" size={14} />
 									<span class="truncate">{titleOf(payment)}</span>
 									<span class="flex-none font-medium tabular-nums">
-										<AnimatedAmount amount={payment.amountCents} {currency} />
+										{#if unread(payment)}{m.locked_text()}{:else}<AnimatedAmount
+												amount={payment.amountCents}
+												{currency}
+											/>{/if}
 									</span>
 									<span class="h-px flex-1 bg-current/15"></span>
 								</a>
@@ -268,7 +274,9 @@
 											<IconBadge name={categoryIcons[expense.category ?? 'other']} />
 										{/snippet}
 										{#snippet after()}
-											{#if expense.yourSide === null}
+											{#if unread(expense)}
+												<span class="text-sm text-muted">{m.locked_text()}</span>
+											{:else if expense.yourSide === null}
 												<span class="text-sm text-muted">{m.side_not_involved()}</span>
 											{:else if expense.yourSide === 0 && expense.payers?.length}
 												<!-- Everyone paid their own share (#301) -->
