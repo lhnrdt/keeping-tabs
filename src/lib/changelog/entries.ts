@@ -14,7 +14,7 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
 	{
 		version: '0.25.0',
-		date: '',
+		date: '2026-12-02',
 		items: [
 			{
 				icon: 'group',
