@@ -533,7 +533,8 @@ test('amounts and who pays stay sealed, and everything still adds up (#110)', as
 
 	// Settling up: a payment is sealed too, and the suggestion never reaches the server
 	const asked: string[] = [];
-	page.on('request', (request) => asked.push(request.url()));
+	// Without the timestamps the app asks with, which can happen to contain the digits
+	page.on('request', (request) => asked.push(request.url().replace(/since=\d+/, 'since=')));
 	await open(page, `${groupUrl}?tab=balances`);
 	await page.getByRole('region', { name: 'Settle up' }).getByRole('link').first().click();
 	await expect(page.getByLabel(/Amount/)).toHaveValue('35.00');
