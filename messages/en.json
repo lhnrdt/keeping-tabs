@@ -656,6 +656,7 @@
 	"locked_other_device": "Opens on another of your devices or browsers? Open Keeping Tabs there once, and it comes here by itself.",
 	"locked_passkey_no_secret": "This passkey didn’t hand over what opens your groups. Try it once more, picking it from Google Password Manager, or open Keeping Tabs in Chrome on another device signed in to the same Google account.",
 	"locked_passkey_not_opened": "Your passkey answered, but it carries an older copy that doesn’t open these groups. Open a group’s link, or Keeping Tabs on another device that still opens them.",
+	"locked_entry": "This entry can’t be read on this device yet.",
 	"locked_passkey": "Unlock with passkey",
 	"passkey_bring_groups_hint": "Your passkey can open your groups on your other devices too, like the app on your home screen. It needs one confirmation here.",
 	"passkey_bring_groups": "Let my passkey open my groups",
