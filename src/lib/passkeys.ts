@@ -89,8 +89,14 @@ export async function sealVaultWithPasskey() {
 	return true;
 }
 
+/**
+ * What a passkey sign-in did with the groups' keys: opened the vault it carries, started carrying
+ * this device's, or couldn't, since the passkey gave no secret
+ */
+export type PasskeyKeys = 'opened' | 'carried' | 'no-secret' | 'not-opened';
+
 /** Signs in with a passkey, making this device that person; throws if cancelled or unknown. */
-export async function continueWithPasskey() {
+export async function continueWithPasskey(): Promise<PasskeyKeys> {
 	const optionsJSON = await post<Parameters<typeof startAuthentication>[0]['optionsJSON']>(
 		resolve('/device/passkey/login/options')
 	);
@@ -101,10 +107,18 @@ export async function continueWithPasskey() {
 		resolve('/device/passkey/login'),
 		withoutSecret(response)
 	);
-	const secret = prfSecret(response.clientExtensionResults);
-	if (!secret) return;
-	if (sealedVault) await openVaultWithSecret(secret, sealedVault).catch(() => {});
+	// Some passkeys only give their secret when asked for by name, not when picked from a list
+	const secret =
+		prfSecret(response.clientExtensionResults) ??
+		(await secretFrom(optionsJSON.rpId, response.id).catch(() => ({ secret: null }))).secret;
+	if (!secret) return 'no-secret';
+	let result: PasskeyKeys = 'carried';
+	if (sealedVault) {
+		const opened = await openVaultWithSecret(secret, sealedVault).catch(() => false);
+		result = opened ? 'opened' : 'not-opened';
+	}
 	// A passkey that has never carried the vault: from now on it carries this device's (#298)
 	else await storeSealedVault(response.id, secret).catch(() => {});
 	await syncKeys().catch(() => {});
+	return result;
 }
