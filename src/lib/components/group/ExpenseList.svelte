@@ -26,7 +26,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { formatAmount } from '#lib/money.ts';
 	import { shownAmount } from '#lib/shown-money.ts';
-	import { isSealed } from '#lib/crypto/seal.ts';
+	import { isUnreadable } from '#lib/expense/check-details.ts';
 
 	type Entry = ListEntry;
 
@@ -164,7 +164,7 @@
 	// "Anna paid €90", or "Anna and Ben paid €90" when several did (#39)
 	const listFormat = new Intl.ListFormat(getLocale(), { type: 'conjunction' });
 	// Still sealed: this device can't read it yet (#110), so its money isn't known, not 0
-	const unread = (entry: Entry) => isSealed(entry.sealedDetails);
+	const unread = (entry: Entry) => isUnreadable(entry);
 	function paidLine(entry: Entry) {
 		const amount = unread(entry) ? m.locked_text() : shownAmount(entry.amountCents, currency);
 		return entry.payers?.length

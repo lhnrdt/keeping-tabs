@@ -360,6 +360,9 @@ test('a recovery key brings the keys back on a new device (#110)', async ({ page
 	// Made in the browser: the server never gets the key itself
 	expect(sent.join()).toContain('recoveryProof');
 	expect(sent.join()).not.toContain(recoveryKey);
+	// Settings says it covers every group (#394)
+	await open(page, '/you/backup');
+	await expect(page.getByText('Brings back all your groups').last()).toBeVisible();
 
 	const newPhone = await (await browser.newContext()).newPage();
 	await open(newPhone, '/device');
@@ -463,6 +466,8 @@ test('a passkey brings the keys along where it can (#110)', async ({ page }) => 
 		.first()
 		.click();
 	expect((await saved).ok()).toBe(true);
+	await open(page, '/you/backup');
+	await expect(page.getByText('Brings back all your groups').first()).toBeVisible();
 
 	// Everything on this device gone: only the passkey is left
 	await page.evaluate(
@@ -528,7 +533,8 @@ test('amounts and who pays stay sealed, and everything still adds up (#110)', as
 
 	// Settling up: a payment is sealed too, and the suggestion never reaches the server
 	const asked: string[] = [];
-	page.on('request', (request) => asked.push(request.url()));
+	// Without the timestamps the app asks with, which can happen to contain the digits
+	page.on('request', (request) => asked.push(request.url().replace(/since=\d+/, 'since=')));
 	await open(page, `${groupUrl}?tab=balances`);
 	await page.getByRole('region', { name: 'Settle up' }).getByRole('link').first().click();
 	await expect(page.getByLabel(/Amount/)).toHaveValue('35.00');

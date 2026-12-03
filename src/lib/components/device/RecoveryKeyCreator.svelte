@@ -13,9 +13,10 @@
 	let recoveryKey = $state<string>();
 
 	const create: SubmitFunction = async (input) => {
-		const { key, proof, vault } = await newRecovery();
+		const { key, proof, vault, vaultId } = await newRecovery();
 		input.formData.set('recoveryProof', proof);
 		input.formData.set('recoveryVault', vault);
+		input.formData.set('recoveryVaultId', vaultId);
 		const after = submission.enhance(input) as Exclude<
 			ReturnType<SubmitFunction>,
 			Promise<unknown>

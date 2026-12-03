@@ -1,8 +1,9 @@
 <script lang="ts">
 	// A short conversation under an expense (#49): "Was the tip included?". Oldest first, each
-	// with who wrote it and when; your own have a red Remove. Only members can write. Written
-	// without a connection, it waits on the device below the others and goes out once online (#347).
-	import { enhance } from '$app/forms';
+	// with who wrote it and when; your own have a red Remove. Only members can write. A new one is
+	// saved on the device at once and goes out from there, waiting below the others until it's
+	// through, also without a connection (#347).
+	import { enhance, type SubmitFunction } from '$app/forms';
 	import { entryOf, longPress } from '#lib/actions/long-press.ts';
 	import EntryMenu, { type MenuItem } from '#lib/components/EntryMenu.svelte';
 	import { copyText } from '#lib/clipboard.ts';
@@ -18,7 +19,8 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { LIMITS } from '#lib/validation.ts';
 	import { errorMessage } from '#lib/errors.ts';
-	import { drop, keep, unreachable } from '#lib/offline/outbox.ts';
+	import { drop, keep } from '#lib/offline/outbox.ts';
+	import { flushOutbox } from '#lib/offline/sync.ts';
 	import { watchPending } from '#lib/offline/pending.svelte.ts';
 
 	type Comment = { id: string; memberId: string; body: string; createdAt: Date };
@@ -163,31 +165,33 @@
 				const clientId = crypto.randomUUID();
 				input.formData.set('clientId', clientId);
 				const written = String(input.formData.get('comment') ?? '').trim();
+				/** Kept on this device to go out from there; false when it can't be */
+				const keepHere = (sealed: Parameters<SubmitFunction>[0]) =>
+					keep({
+						id: clientId,
+						kind: 'comment',
+						target: expenseId,
+						token,
+						action: sealed.action.href,
+						fields: fieldsOf(sealed.formData),
+						title: written,
+						amount: '',
+						date: '',
+						addedAt: Date.now(),
+						announce: 'comment'
+					});
 				return sealing(
 					['comment'],
 					(sealed) => {
+						// Saved here at once, online or not, and sent in the background (#347)
+						if (written && keepHere(sealed)) {
+							sealed.cancel();
+							sealed.formElement.reset();
+							void flushOutbox();
+							return;
+						}
 						sending = true;
-						return async ({ result, update, formElement }) => {
-							// No connection: it waits on this device, shown below the others
-							if (result.type === 'error' && unreachable(result.error) && written) {
-								const kept = keep({
-									id: clientId,
-									kind: 'comment',
-									target: expenseId,
-									token,
-									action: sealed.action.href,
-									fields: fieldsOf(sealed.formData),
-									title: written,
-									amount: '',
-									date: '',
-									addedAt: Date.now()
-								});
-								if (kept) {
-									formElement.reset();
-									sending = false;
-									return;
-								}
-							}
+						return async ({ update }) => {
 							await update();
 							sending = false;
 						};

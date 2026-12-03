@@ -130,10 +130,12 @@ async function fromRecovery(normalized: string, purpose: 'proof' | 'vault') {
 export async function newRecovery() {
 	const key = newRecoveryKey();
 	const normalized = normalizeRecoveryKey(key)!;
+	const vault = await ensureVault();
 	return {
 		key,
 		proof: await fromRecovery(normalized, 'proof'),
-		vault: await sealText(await fromRecovery(normalized, 'vault'), await ensureVault())
+		vault: await sealText(await fromRecovery(normalized, 'vault'), vault),
+		vaultId: await keyIdOf(vault)
 	};
 }
 
@@ -167,8 +169,14 @@ async function keyFromSecret(secret: Uint8Array) {
 	return toBase64Url(new Uint8Array(hash));
 }
 
-export const sealVaultWithSecret = async (secret: Uint8Array) =>
-	sealText(await keyFromSecret(secret), await ensureVault());
+/** This device's vault sealed with a passkey's secret, and which vault that is */
+export async function sealVaultWithSecret(secret: Uint8Array) {
+	const vault = await ensureVault();
+	return {
+		sealedVault: await sealText(await keyFromSecret(secret), vault),
+		vaultId: await keyIdOf(vault)
+	};
+}
 
 /** After signing in with a passkey: the vault, and with it the keys; false if it didn't open */
 export async function openVaultWithSecret(secret: Uint8Array, sealedVault: string) {

@@ -8,7 +8,7 @@ import {
 	type RegistrationResponseJSON
 } from '@simplewebauthn/server';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { Db } from './db';
 import { passkeys } from './db/schema';
 import type { Person } from './people';
@@ -101,10 +101,17 @@ export async function verifyPasskey(
 }
 
 /** The vault, sealed with what only this passkey can produce (#110) */
-export const saveSealedVault = (db: Db, personId: string, id: string, sealedVault: string) =>
+export const saveSealedVault = (
+	db: Db,
+	personId: string,
+	id: string,
+	sealedVault: string,
+	/** Which vault it is: every device keeps putting keys in it */
+	vaultId: string | null = null
+) =>
 	db
 		.update(passkeys)
-		.set({ sealedVault })
+		.set({ sealedVault, vaultId })
 		.where(and(eq(passkeys.id, id), eq(passkeys.personId, personId)));
 
 export async function sealedVaultOf(db: Db, id: string) {
@@ -120,14 +127,5 @@ export async function countPasskeys(db: Db, personId: string) {
 		.select({ id: passkeys.id })
 		.from(passkeys)
 		.where(eq(passkeys.personId, personId));
-	return rows.length;
-}
-
-/** Passkeys that don't carry the person's vault yet (#298): saved where the secret wasn't offered */
-export async function countPasskeysWithoutVault(db: Db, personId: string) {
-	const rows = await db
-		.select({ id: passkeys.id })
-		.from(passkeys)
-		.where(and(eq(passkeys.personId, personId), isNull(passkeys.sealedVault)));
 	return rows.length;
 }
