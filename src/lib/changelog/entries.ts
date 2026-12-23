@@ -13,6 +13,17 @@ export type ChangelogEntry = {
 /** Newest first */
 export const CHANGELOG: ChangelogEntry[] = [
 	{
+		version: '0.26.1',
+		date: '2026-12-23',
+		items: [
+			{
+				icon: 'share',
+				en: 'Someone opening an invitation sees the group right away, even when they tap through the first note quickly.',
+				de: 'Wer eine Einladung öffnet, sieht die Gruppe sofort, auch wenn der erste Hinweis schnell weggetippt wird.'
+			}
+		]
+	},
+	{
 		version: '0.26.0',
 		date: '2026-12-03',
 		items: [

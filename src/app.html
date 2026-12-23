@@ -22,6 +22,18 @@
 		<meta name="apple-mobile-web-app-title" content="Keeping Tabs" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<script nonce="%sveltekit.nonce%">
+			// A group link's key (#110), kept for this tab the moment the page arrives: tapped before
+			// the app has started, a form would reload the page without it
+			(() => {
+				const key = /(?:^#|&)key=([\w-]{43})(?:&|$)/.exec(location.hash)?.[1];
+				try {
+					if (key) sessionStorage.setItem('kt-link-key', key);
+				} catch {
+					// No storage: the address still has it
+				}
+			})();
+		</script>
+		<script nonce="%sveltekit.nonce%">
 			// Konsta's dark styles hang off a .dark class; set it before first paint, together with
 			// the system bars' color (installed apps on Android ignore media on theme-color). The
 			// theme is "system" (the device's), "light" or "dark" (a personal setting, in a cookie).
