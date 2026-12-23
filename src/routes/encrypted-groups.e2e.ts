@@ -701,3 +701,25 @@ test('a repeating expense can be changed, encrypted or not (#45, #110)', async (
 		await expect(page.getByRole('link', { name: /^Rent/ })).toContainText('€600.00');
 	}
 });
+
+test('an invitation tapped through before the app has started still opens the group (#110)', async ({
+	page,
+	browser
+}) => {
+	const { link } = await encryptedGroup(page);
+	const ben = await (await browser.newContext()).newPage();
+	// A slow phone: the page is there, the app's code not yet
+	await ben.route('**/_app/immutable/**', (route) => route.abort());
+	await ben.goto(link);
+	// The note about encryption is the first thing there, and "Got it" reloads the page
+	await ben.getByRole('button', { name: 'Got it' }).click();
+	await ben.waitForLoadState();
+	expect(new URL(ben.url()).hash).toBe('');
+	// Now it has started: the group opens without the link again
+	await ben.unroute('**/_app/immutable/**');
+	await ben.reload();
+	await ben.getByRole('button', { name: "I'm Benedikt" }).click();
+	await expect(ben.getByTestId('identity')).toHaveText('Benedikt');
+	await expect(ben.getByRole('link', { name: /Whiskey tasting/ })).toBeVisible();
+	await expect(ben.getByText('Open this group with its link')).toHaveCount(0);
+});
